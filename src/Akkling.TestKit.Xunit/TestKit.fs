@@ -114,3 +114,51 @@ let inline expectEvent (n: int) (applier: IEventFilterApplier) (fn: unit -> 't) 
 
 let inline expectEventWithin (timeout: TimeSpan) (n: int) (applier: IEventFilterApplier) (fn: unit -> 't) : 't =
     applier.Expect(n, timeout, Func<'t>(fn))
+
+/// <summary>
+/// Receives messages until <paramref name="predicate"/> returns true and returns the matching message.
+/// Messages of other types and messages that don't match are skipped.
+/// Fails if no matching message arrives within the default timeout.
+/// </summary>
+let fishForMessage (tck: Tck) (predicate: 't -> bool) : 't =
+    tck.FishForMessage<'t>(Predicate<'t>(predicate), Nullable(), "")
+
+/// <summary>
+/// Receives messages until <paramref name="predicate"/> returns true and returns the matching message.
+/// Messages of other types and messages that don't match are skipped.
+/// Fails if no matching message arrives within <paramref name="timeout"/>.
+/// </summary>
+let fishForMessageWithin (tck: Tck) (timeout: TimeSpan) (predicate: 't -> bool) : 't =
+    tck.FishForMessage<'t>(Predicate<'t>(predicate), Nullable(timeout), "")
+
+/// <summary>
+/// Receives messages until <paramref name="predicate"/> returns true. Returns the matching message
+/// together with all messages (of any type) received before it.
+/// Fails if no matching message arrives within the default timeout.
+/// </summary>
+let fishForMessageAll (tck: Tck) (predicate: 't -> bool) : 't * obj list =
+    let all = Collections.ArrayList()
+    let msg = tck.FishForMessage<'t>(Predicate<'t>(predicate), all, Nullable(), "")
+    msg, List.ofSeq (Seq.cast<obj> all)
+
+/// <summary>
+/// Receives messages until <paramref name="chooser"/> returns Some value and returns that value.
+/// Messages of other types and messages for which chooser returns None are skipped.
+/// Fails if no matching message arrives within the default timeout.
+/// The chooser is evaluated twice on the matching message, so it should be free of side effects.
+/// </summary>
+let fishForMessageChoose (tck: Tck) (chooser: 't -> 'r option) : 'r =
+    tck.FishForMessage<'t>(Predicate<'t>(chooser >> Option.isSome), Nullable(), "")
+    |> chooser
+    |> Option.get
+
+/// <summary>
+/// Receives messages until <paramref name="chooser"/> returns Some value and returns that value.
+/// Messages of other types and messages for which chooser returns None are skipped.
+/// Fails if no matching message arrives within <paramref name="timeout"/>.
+/// The chooser is evaluated twice on the matching message, so it should be free of side effects.
+/// </summary>
+let fishForMessageChooseWithin (tck: Tck) (timeout: TimeSpan) (chooser: 't -> 'r option) : 'r =
+    tck.FishForMessage<'t>(Predicate<'t>(chooser >> Option.isSome), Nullable(timeout), "")
+    |> chooser
+    |> Option.get

@@ -1,0 +1,116 @@
+﻿//-----------------------------------------------------------------------
+// <copyright file="TestKitApi.fs" company="Akka.NET Project">
+//     Copyright (C) 2009-2026 Lightbend Inc. <https://www.lightbend.com>
+//     Copyright (C) 2013-2026 Akka.NET project <https://github.com/akkadotnet/akka.net>
+//     Copyright (C) 2013-2026 Bartosz Sypytkowski, Vagif Abilov and contributors <https://github.com/Horusiath/Akkling>
+// </copyright>
+//-----------------------------------------------------------------------
+module Akkling.Tests.TestKitApi
+
+open System
+open Akkling
+open Akkling.TestKit.Xunit
+open Xunit
+
+type ProgressEvent =
+    | Started
+    | Progress of int
+    | Completed of string
+
+let private sendAll (tck: Tck) (messages: obj list) =
+    let self: IActorRef<obj> = typed tck.TestActor
+    messages |> List.iter (fun m -> self <! m)
+
+[<Fact>]
+let ``fishForMessage should skip non-matching messages and return the matching one`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box Started; box (Progress 10); box (Progress 50); box (Completed "done") ]
+
+        fishForMessage tck (function
+            | Progress n -> n > 20
+            | _ -> false)
+        |> equals (Progress 50)
+
+        expectMsg tck (Completed "done") |> ignore
+
+[<Fact>]
+let ``fishForMessage should skip messages of other types`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box "noise"; box 42; box (Progress 1) ]
+
+        fishForMessage tck (fun (_: ProgressEvent) -> true) |> equals (Progress 1)
+
+[<Fact>]
+let ``fishForMessageWithin should fail when no message matches within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box Started; box (Progress 10) ]
+
+        Assert.ThrowsAny<exn>(fun () ->
+            fishForMessageWithin tck (TimeSpan.FromMilliseconds 300.) (function
+                | Completed _ -> true
+                | _ -> false)
+            |> ignore)
+        |> ignore
+
+[<Fact>]
+let ``fishForMessageWithin should return matching message received within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box Started; box (Completed "ok") ]
+
+        fishForMessageWithin tck (TimeSpan.FromSeconds 3.) (function
+            | Completed _ -> true
+            | _ -> false)
+        |> equals (Completed "ok")
+
+[<Fact>]
+let ``fishForMessageAll should return matching message and all skipped messages`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box "noise"; box Started; box (Progress 10); box (Completed "done") ]
+
+        let msg, skipped =
+            fishForMessageAll tck (function
+                | Completed _ -> true
+                | _ -> false)
+
+        msg |> equals (Completed "done")
+        skipped |> equals [ box "noise"; box Started; box (Progress 10) ]
+
+[<Fact>]
+let ``fishForMessageChoose should return value extracted from the matching message`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box "noise"; box Started; box (Progress 10); box (Completed "done") ]
+
+        fishForMessageChoose tck (function
+            | Completed result -> Some result
+            | _ -> None)
+        |> equals "done"
+
+[<Fact>]
+let ``fishForMessageChooseWithin should fail when no message matches within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box Started; box (Progress 10) ]
+
+        Assert.ThrowsAny<exn>(fun () ->
+            fishForMessageChooseWithin tck (TimeSpan.FromMilliseconds 300.) (function
+                | Completed result -> Some result
+                | _ -> None)
+            |> ignore)
+        |> ignore
+
+[<Fact>]
+let ``fishForMessageChooseWithin should return value extracted within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box Started; box (Progress 75) ]
+
+        fishForMessageChooseWithin tck (TimeSpan.FromSeconds 3.) (function
+            | Progress n -> Some n
+            | _ -> None)
+        |> equals 75
