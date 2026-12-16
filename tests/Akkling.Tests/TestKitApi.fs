@@ -166,7 +166,9 @@ let ``expectMsgWithin should return received message even if it is the default v
 [<Fact>]
 let ``expectMsgWithin should fail when no message is received within timeout`` () : unit =
     testDefault
-    <| fun tck -> Assert.ThrowsAny<exn>(fun () -> expectMsgWithin tck shortTimeout Started |> ignore) |> ignore
+    <| fun tck ->
+        Assert.ThrowsAny<exn>(fun () -> expectMsgWithin tck shortTimeout Started |> ignore)
+        |> ignore
 
 [<Fact>]
 let ``expectMsgFilter should return received message even if it is the default value`` () : unit =
@@ -204,7 +206,9 @@ let ``expectMsgFilterWithin should return received message satisfying predicate`
 let ``expectMsgFilterWithin should fail when no message is received within timeout`` () : unit =
     testDefault
     <| fun tck ->
-        Assert.ThrowsAny<exn>(fun () -> expectMsgFilterWithin tck shortTimeout (fun (_: ProgressEvent) -> true) |> ignore)
+        Assert.ThrowsAny<exn>(fun () ->
+            expectMsgFilterWithin tck shortTimeout (fun (_: ProgressEvent) -> true)
+            |> ignore)
         |> ignore
 
 [<Fact>]
@@ -246,7 +250,8 @@ let ``expectMsgAllOf should fail when an unexpected message is received`` () : u
     <| fun tck ->
         sendAll tck [ box (Progress 1); box (Progress 2); box (Progress 4) ]
 
-        Assert.ThrowsAny<exn>(fun () -> expectMsgAllOf tck [ Progress 1; Progress 2; Progress 3 ]) |> ignore
+        Assert.ThrowsAny<exn>(fun () -> expectMsgAllOf tck [ Progress 1; Progress 2; Progress 3 ])
+        |> ignore
 
 [<Fact>]
 let ``expectMsgAnyOf should accept a message equal to one of given messages`` () : unit =
@@ -262,7 +267,8 @@ let ``expectMsgAnyOf should fail when received message is not one of given messa
     <| fun tck ->
         sendAll tck [ box (Progress 5) ]
 
-        Assert.ThrowsAny<exn>(fun () -> expectMsgAnyOf tck [ Progress 1; Progress 2; Progress 3 ]) |> ignore
+        Assert.ThrowsAny<exn>(fun () -> expectMsgAnyOf tck [ Progress 1; Progress 2; Progress 3 ])
+        |> ignore
 
 [<Fact>]
 let ``expectTerminated should return Terminated message of the stopped actor`` () : unit =
@@ -407,7 +413,9 @@ let ``within should return result of function completed in time`` () : unit =
 [<Fact>]
 let ``within should fail when function takes longer than given time`` () : unit =
     testDefault
-    <| fun tck -> Assert.ThrowsAny<exn>(fun () -> within tck shortTimeout (fun () -> Thread.Sleep 1000)) |> ignore
+    <| fun tck ->
+        Assert.ThrowsAny<exn>(fun () -> within tck shortTimeout (fun () -> Thread.Sleep 1000))
+        |> ignore
 
 [<Fact>]
 let ``deadLettersEvents should match dead letters of given message type`` () : unit =

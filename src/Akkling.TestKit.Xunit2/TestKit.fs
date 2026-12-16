@@ -78,8 +78,7 @@ let inline demonitor (tck: Tck) (ref: IActorRef<'t>) : unit = tck.Unwatch(untype
 /// "akka.test.single-expect-default" config value. Fails if no message arrives in time or if the message doesn't match.
 /// Returns the received message.
 /// </summary>
-let expectMsg (tck: Tck) (msg: 't) : 't =
-    tck.ExpectMsg<'t>(msg, Nullable(), "")
+let expectMsg (tck: Tck) (msg: 't) : 't = tck.ExpectMsg<'t>(msg, Nullable(), "")
 
 /// <summary>
 /// Receives one message and asserts that it is of type 't and equals <paramref name="msg"/>.
