@@ -1,4 +1,4 @@
-## New in 0.19 (Unreleased)
+## New in 0.19 (Released 2026/12/16)
 * Added TestKit helpers for FishForMessage: fishForMessage, fishForMessageWithin, fishForMessageAll, fishForMessageChoose and fishForMessageChooseWithin (#180)
 * Added TestKit helpers for AwaitAssert: awaitAssert, awaitAssertWithin and awaitAssertWithinInterval (#180)
 * Added documentation comments to all TestKit functions (#180)
