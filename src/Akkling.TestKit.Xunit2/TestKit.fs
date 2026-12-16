@@ -167,18 +167,23 @@ let inline receiveN (tck: Tck) (n: int) : obj seq =
 
 /// <summary>
 /// Receives one message and casts it to 't. Waits for the "akka.test.single-expect-default" timeout.
-/// Does not fail on timeout: returns null instead, or throws NullReferenceException if 't is a value type.
+/// Returns Some message if a message was received, or None on timeout (it does not fail the test).
 /// Throws InvalidCastException if the message is not of type 't.
 /// </summary>
-let inline receiveOne (tck: Tck) : 't = tck.ReceiveOne() :?> 't
+let inline receiveOne (tck: Tck) : 't option =
+    match tck.ReceiveOne() with
+    | null -> None
+    | msg -> Some(msg :?> 't)
 
 /// <summary>
 /// Receives one message and casts it to 't, waiting at most <paramref name="timeout"/>.
-/// Does not fail on timeout: returns null instead, or throws NullReferenceException if 't is a value type.
+/// Returns Some message if a message was received, or None on timeout (it does not fail the test).
 /// Throws InvalidCastException if the message is not of type 't.
 /// </summary>
-let inline receiveOneWithin (tck: Tck) (timeout: TimeSpan) : 't =
-    tck.ReceiveOne(Nullable(timeout)) :?> 't
+let inline receiveOneWithin (tck: Tck) (timeout: TimeSpan) : 't option =
+    match tck.ReceiveOne(Nullable(timeout)) with
+    | null -> None
+    | msg -> Some(msg :?> 't)
 
 /// <summary>
 /// Runs <paramref name="fn"/> and asserts that it completes within <paramref name="max"/>.
