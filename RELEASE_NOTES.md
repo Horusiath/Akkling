@@ -1,3 +1,22 @@
+## New in 0.19 (Unreleased)
+* Added TestKit helpers for FishForMessage: fishForMessage, fishForMessageWithin, fishForMessageAll, fishForMessageChoose and fishForMessageChooseWithin (#180)
+* Added TestKit helpers for AwaitAssert: awaitAssert, awaitAssertWithin and awaitAssertWithinInterval (#180)
+* Added documentation comments to all TestKit functions (#180)
+* BREAKING: expectTerminated and expectTerminatedWithin return the received Terminated message instead of its AddressTerminated flag (#181)
+* BREAKING: expectMsg, expectMsgWithin, expectMsgFilter and expectMsgFilterWithin return 't instead of 't option, which was None when the received message was a default value such as 0, false or null (#182)
+* BREAKING: receiveOne and receiveOneWithin return 't option, which is None on timeout, instead of null or a NullReferenceException for value types (#183)
+* BREAKING: expectTerminatedWithin takes tck as its first argument, consistent with other *Within functions (#184)
+
+## New in 0.18.1 (Released 2026/04/13)
+* Fixed module and namespace names in the xunit.v3 packages: Akkling.TestKit.Xunit and Akkling.Streams.TestKit.Xunit (0.18.0 used the Xunit2 names)
+* Updated copyright notices
+
+## New in 0.18 (Released 2026/04/08)
+* BREAKING: Renamed Akkling.TestKit to Akkling.TestKit.Xunit2 and Akkling.Streams.TestKit to Akkling.Streams.TestKit.Xunit2 (both packages and modules/namespaces)
+* Added Akkling.TestKit.Xunit and Akkling.Streams.TestKit.Xunit packages for xunit.v3
+* Upgraded Akka.NET dependencies to 1.5.63
+* Upgraded FSharp.Core to 10.1.201
+
 ## New in 0.17 (Released 2025/02/12)
 * Applied pull request from @anpin (Source.log fails after migration to Akka 1.5.37)
 * Updated .NET SDK from 6.0 to 8.0 due to end of support for version 6.

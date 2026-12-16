@@ -19,6 +19,7 @@
     <Compile Include="AsyncSupport.fs" />
     <Compile Include="PersistenceApi.fs" />
     <Compile Include="StreamsApi.fs" />
+    <Compile Include="TestKitApi.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Akkling.Cluster.Sharding\Akkling.Cluster.Sharding.fsproj" />
