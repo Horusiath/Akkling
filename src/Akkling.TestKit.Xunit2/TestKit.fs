@@ -44,7 +44,8 @@ let inline probe (tck: Tck) : TestProbe = tck.CreateTestProbe()
 
 /// <summary>
 /// Creates a <see cref="T:Akka.TestKit.TestBarrier"/> for synchronizing <paramref name="count"/> parties.
-/// Waiting on it always uses a timeout (5 seconds by default) and throws if the timeout elapses.
+/// Waiting on it always uses a timeout (5 seconds by default). Note that, despite the Akka.TestKit documentation,
+/// <c>Await</c> does not throw when the timeout elapses: it returns as if all parties had arrived.
 /// </summary>
 let inline barrier (tck: Tck) (count: int) : TestBarrier = tck.CreateTestBarrier count
 
