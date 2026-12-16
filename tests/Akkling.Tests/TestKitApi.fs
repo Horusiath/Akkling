@@ -67,6 +67,31 @@ let ``fishForMessageWithin should return matching message received within timeou
         |> equals (Completed "ok")
 
 [<Fact>]
+let ``receiveOne should return Some message when a message is received`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box 0; box (Progress 5) ]
+
+        receiveOne tck |> equals (Some 0)
+        receiveOneWithin tck (TimeSpan.FromSeconds 3.) |> equals (Some(Progress 5))
+
+[<Fact>]
+let ``receiveOneWithin should return None on timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        receiveOneWithin tck (TimeSpan.FromMilliseconds 300.) |> equals (None: int option)
+        receiveOneWithin tck (TimeSpan.FromMilliseconds 300.) |> equals (None: ProgressEvent option)
+
+[<Fact>]
+let ``receiveOne should throw InvalidCastException when message has a different type`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box "text" ]
+
+        Assert.Throws<InvalidCastException>(fun () -> receiveOne tck |> (fun (_: int option) -> ()))
+        |> ignore
+
+[<Fact>]
 let ``fishForMessageAll should return matching message and all skipped messages`` () : unit =
     testDefault
     <| fun tck ->
