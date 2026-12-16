@@ -75,57 +75,37 @@ let inline demonitor (tck: Tck) (ref: IActorRef<'t>) : unit = tck.Unwatch(untype
 /// Receives one message and asserts that it is of type 't and equals <paramref name="msg"/>.
 /// The wait time is bounded by the enclosing <c>within</c> block, if any; otherwise by the
 /// "akka.test.single-expect-default" config value. Fails if no message arrives in time or if the message doesn't match.
-/// Returns None if the received message is the default value of 't (for example null, 0 or false), otherwise Some message.
+/// Returns the received message.
 /// </summary>
-let expectMsg (tck: Tck) (msg: 't) : 't option =
-    let reply = tck.ExpectMsg<'t>(msg, Nullable(), "")
-
-    if reply <> Unchecked.defaultof<'t> then
-        Some reply
-    else
-        None
+let expectMsg (tck: Tck) (msg: 't) : 't =
+    tck.ExpectMsg<'t>(msg, Nullable(), "")
 
 /// <summary>
 /// Receives one message and asserts that it is of type 't and equals <paramref name="msg"/>.
 /// Fails if no message arrives within <paramref name="timeout"/> or if the message doesn't match.
-/// Returns None if the received message is the default value of 't (for example null, 0 or false), otherwise Some message.
+/// Returns the received message.
 /// </summary>
-let expectMsgWithin (tck: Tck) (timeout: TimeSpan) (msg: 't) : 't option =
-    let reply = tck.ExpectMsg<'t>(msg, Nullable(timeout), "")
-
-    if reply <> Unchecked.defaultof<'t> then
-        Some reply
-    else
-        None
+let expectMsgWithin (tck: Tck) (timeout: TimeSpan) (msg: 't) : 't =
+    tck.ExpectMsg<'t>(msg, Nullable(timeout), "")
 
 /// <summary>
 /// Receives one message and asserts that it is of type 't and satisfies <paramref name="predicate"/>.
 /// Unlike <c>fishForMessage</c>, this checks only the next message and fails if it doesn't match.
 /// The wait time is bounded by the enclosing <c>within</c> block, if any; otherwise by the
 /// "akka.test.single-expect-default" config value.
-/// Returns None if the received message is the default value of 't (for example null, 0 or false), otherwise Some message.
+/// Returns the received message.
 /// </summary>
-let expectMsgFilter (tck: Tck) (predicate: 't -> bool) : 't option =
-    let reply = tck.ExpectMsg<'t>(Predicate<'t>(predicate))
-
-    if reply <> Unchecked.defaultof<'t> then
-        Some reply
-    else
-        None
+let expectMsgFilter (tck: Tck) (predicate: 't -> bool) : 't =
+    tck.ExpectMsg<'t>(Predicate<'t>(predicate))
 
 /// <summary>
 /// Receives one message and asserts that it is of type 't and satisfies <paramref name="predicate"/>.
 /// Unlike <c>fishForMessageWithin</c>, this checks only the next message and fails if it doesn't match.
 /// Fails if no message arrives within <paramref name="timeout"/>.
-/// Returns None if the received message is the default value of 't (for example null, 0 or false), otherwise Some message.
+/// Returns the received message.
 /// </summary>
-let expectMsgFilterWithin (tck: Tck) (timeout: TimeSpan) (predicate: 't -> bool) : 't option =
-    let reply = tck.ExpectMsg<'t>(Predicate<'t>(predicate), Nullable(timeout))
-
-    if reply <> Unchecked.defaultof<'t> then
-        Some reply
-    else
-        None
+let expectMsgFilterWithin (tck: Tck) (timeout: TimeSpan) (predicate: 't -> bool) : 't =
+    tck.ExpectMsg<'t>(Predicate<'t>(predicate), Nullable(timeout))
 
 /// <summary>
 /// Asserts that no message is received. The wait time is bounded by the enclosing <c>within</c> block, if any;
