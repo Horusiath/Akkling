@@ -10,6 +10,7 @@ module Akkling.Tests.TestKitApi
 open System
 open Akkling
 open Akkling.TestKit.Xunit
+open Akka.Actor
 open Xunit
 
 type ProgressEvent =
@@ -114,3 +115,37 @@ let ``fishForMessageChooseWithin should return value extracted within timeout`` 
             | Progress n -> Some n
             | _ -> None)
         |> equals 75
+
+[<Fact>]
+let ``expectTerminated should return Terminated message of the stopped actor`` () : unit =
+    testDefault
+    <| fun tck ->
+        let aref = spawnAnonymous tck (props Behaviors.ignore)
+        monitor tck aref
+        (retype aref) <! PoisonPill.Instance
+
+        let terminated = expectTerminated tck aref
+        terminated.ActorRef |> equals (untyped aref)
+        terminated.AddressTerminated |> equals false
+
+[<Fact>]
+let ``expectTerminatedWithin should return Terminated message of the stopped actor`` () : unit =
+    testDefault
+    <| fun tck ->
+        let aref = spawnAnonymous tck (props Behaviors.ignore)
+        monitor tck aref
+        (retype aref) <! PoisonPill.Instance
+
+        let terminated = expectTerminatedWithin (TimeSpan.FromSeconds 3.) tck aref
+        terminated.ActorRef |> equals (untyped aref)
+
+[<Fact>]
+let ``expectTerminatedWithin should fail when actor is not terminated within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        let aref = spawnAnonymous tck (props Behaviors.ignore)
+        monitor tck aref
+
+        Assert.ThrowsAny<exn>(fun () ->
+            expectTerminatedWithin (TimeSpan.FromMilliseconds 300.) tck aref |> ignore)
+        |> ignore

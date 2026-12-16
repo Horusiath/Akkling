@@ -157,22 +157,19 @@ let inline expectMsgAnyOf (tck: Tck) (messages: 't seq) : unit =
 /// Receives one message and asserts that it is the Terminated message for <paramref name="ref"/>.
 /// The actor must be watched first, see <c>monitor</c>. The wait time is bounded by the enclosing <c>within</c> block,
 /// if any; otherwise by the "akka.test.single-expect-default" config value.
-/// Returns the <c>AddressTerminated</c> flag of the Terminated message: true if the termination was inferred
-/// from the watched actor's remote node becoming unreachable, false if the actor itself stopped.
-/// It does not indicate whether the actor was terminated; a failed expectation throws instead.
+/// Returns the received <see cref="T:Akka.Actor.Terminated"/> message.
 /// </summary>
-let inline expectTerminated (tck: Tck) (ref: IActorRef<'t>) : bool =
-    tck.ExpectTerminated(untyped ref, Nullable(), "").AddressTerminated
+let inline expectTerminated (tck: Tck) (ref: IActorRef<'t>) : Akka.Actor.Terminated =
+    tck.ExpectTerminated(untyped ref, Nullable(), "")
 
 /// <summary>
 /// Receives one message and asserts that it is the Terminated message for <paramref name="ref"/>.
 /// The actor must be watched first, see <c>monitor</c>. Fails if no message arrives within <paramref name="timeout"/>.
 /// Note that, unlike other functions in this module, <paramref name="timeout"/> comes before <paramref name="tck"/>.
-/// Returns the <c>AddressTerminated</c> flag of the Terminated message: true if the termination was inferred
-/// from the watched actor's remote node becoming unreachable, false if the actor itself stopped.
+/// Returns the received <see cref="T:Akka.Actor.Terminated"/> message.
 /// </summary>
-let inline expectTerminatedWithin (timeout: TimeSpan) (tck: Tck) (ref: IActorRef<'t>) : bool =
-    tck.ExpectTerminated(untyped ref, Nullable(timeout), "").AddressTerminated
+let inline expectTerminatedWithin (timeout: TimeSpan) (tck: Tck) (ref: IActorRef<'t>) : Akka.Actor.Terminated =
+    tck.ExpectTerminated(untyped ref, Nullable(timeout), "")
 
 /// <summary>
 /// Makes the TestKit's test actor ignore all incoming messages for which <paramref name="predicate"/>
