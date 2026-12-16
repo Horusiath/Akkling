@@ -46,4 +46,4 @@ aref <! Hi
 
 ## Maintainer(s)
 
-- [@Horusiath](https://github.com/Horusiath)
+- [@object](https://github.com/object)
