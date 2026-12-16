@@ -326,12 +326,12 @@ let ``receiveN should fail when not enough messages are received`` () : unit =
         Assert.ThrowsAny<exn>(fun () -> receiveN tck 2 |> ignore) |> ignore
 
 [<Fact>]
-let ``receiveOne should return Some message when a message is received`` () : unit =
+let ``receiveOne should return message when a message is received`` () : unit =
     testDefault
     <| fun tck ->
         sendAll tck [ box 0 ]
 
-        receiveOne tck |> equals (Some 0)
+        receiveOne tck |> equals 0
 
 [<Fact>]
 let ``receiveOne should throw InvalidCastException when message has a different type`` () : unit =
@@ -339,23 +339,62 @@ let ``receiveOne should throw InvalidCastException when message has a different 
     <| fun tck ->
         sendAll tck [ box "text" ]
 
-        Assert.Throws<InvalidCastException>(fun () -> receiveOne tck |> (fun (_: int option) -> ()))
+        Assert.Throws<InvalidCastException>(fun () -> receiveOne tck |> (fun (_: int) -> ()))
         |> ignore
 
 [<Fact>]
-let ``receiveOneWithin should return Some message when a message is received`` () : unit =
+let ``receiveOneWithin should return message when a message is received`` () : unit =
     testDefault
     <| fun tck ->
         sendAll tck [ box (Progress 5) ]
 
-        receiveOneWithin tck longTimeout |> equals (Some(Progress 5))
+        receiveOneWithin tck longTimeout |> equals (Progress 5)
 
 [<Fact>]
-let ``receiveOneWithin should return None on timeout`` () : unit =
+let ``receiveOneWithin should return null on timeout for reference types`` () : unit =
     testDefault
     <| fun tck ->
-        receiveOneWithin tck shortTimeout |> equals (None: int option)
-        receiveOneWithin tck shortTimeout |> equals (None: ProgressEvent option)
+        let msg: string = receiveOneWithin tck shortTimeout
+        Assert.Null msg
+
+[<Fact>]
+let ``receiveOneWithin should throw NullReferenceException on timeout for value types`` () : unit =
+    testDefault
+    <| fun tck ->
+        Assert.Throws<NullReferenceException>(fun () -> receiveOneWithin tck shortTimeout |> (fun (_: int) -> ()))
+        |> ignore
+
+[<Fact>]
+let ``tryReceiveOne should return Some message when a message is received`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box 0 ]
+
+        tryReceiveOne tck |> equals (Some 0)
+
+[<Fact>]
+let ``tryReceiveOne should throw InvalidCastException when message has a different type`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box "text" ]
+
+        Assert.Throws<InvalidCastException>(fun () -> tryReceiveOne tck |> (fun (_: int option) -> ()))
+        |> ignore
+
+[<Fact>]
+let ``tryReceiveOneWithin should return Some message when a message is received`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box (Progress 5) ]
+
+        tryReceiveOneWithin tck longTimeout |> equals (Some(Progress 5))
+
+[<Fact>]
+let ``tryReceiveOneWithin should return None on timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        tryReceiveOneWithin tck shortTimeout |> equals (None: int option)
+        tryReceiveOneWithin tck shortTimeout |> equals (None: ProgressEvent option)
 
 [<Fact>]
 let ``within should return result of function completed in time`` () : unit =
