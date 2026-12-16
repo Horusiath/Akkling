@@ -145,10 +145,9 @@ let inline expectTerminated (tck: Tck) (ref: IActorRef<'t>) : Akka.Actor.Termina
 /// <summary>
 /// Receives one message and asserts that it is the Terminated message for <paramref name="ref"/>.
 /// The actor must be watched first, see <c>monitor</c>. Fails if no message arrives within <paramref name="timeout"/>.
-/// Note that, unlike other functions in this module, <paramref name="timeout"/> comes before <paramref name="tck"/>.
 /// Returns the received <see cref="T:Akka.Actor.Terminated"/> message.
 /// </summary>
-let inline expectTerminatedWithin (timeout: TimeSpan) (tck: Tck) (ref: IActorRef<'t>) : Akka.Actor.Terminated =
+let inline expectTerminatedWithin (tck: Tck) (timeout: TimeSpan) (ref: IActorRef<'t>) : Akka.Actor.Terminated =
     tck.ExpectTerminated(untyped ref, Nullable(timeout), "")
 
 /// <summary>

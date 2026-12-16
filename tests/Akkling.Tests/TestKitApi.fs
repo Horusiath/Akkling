@@ -184,7 +184,7 @@ let ``expectTerminatedWithin should return Terminated message of the stopped act
         monitor tck aref
         (retype aref) <! PoisonPill.Instance
 
-        let terminated = expectTerminatedWithin (TimeSpan.FromSeconds 3.) tck aref
+        let terminated = expectTerminatedWithin tck (TimeSpan.FromSeconds 3.) aref
         terminated.ActorRef |> equals (untyped aref)
 
 [<Fact>]
@@ -195,5 +195,5 @@ let ``expectTerminatedWithin should fail when actor is not terminated within tim
         monitor tck aref
 
         Assert.ThrowsAny<exn>(fun () ->
-            expectTerminatedWithin (TimeSpan.FromMilliseconds 300.) tck aref |> ignore)
+            expectTerminatedWithin tck (TimeSpan.FromMilliseconds 300.) aref |> ignore)
         |> ignore
