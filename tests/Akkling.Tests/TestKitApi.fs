@@ -22,6 +22,29 @@ let private sendAll (tck: Tck) (messages: obj list) =
     messages |> List.iter (fun m -> self <! m)
 
 [<Fact>]
+let ``expectMsg should return received message even if it is the default value`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box 0; box false; box 42 ]
+
+        expectMsg tck 0 |> equals 0
+        expectMsgWithin tck (TimeSpan.FromSeconds 3.) false |> equals false
+        expectMsg tck 42 |> equals 42
+
+[<Fact>]
+let ``expectMsgFilter should return received message even if it is the default value`` () : unit =
+    testDefault
+    <| fun tck ->
+        sendAll tck [ box 0; box (Progress 5) ]
+
+        expectMsgFilter tck (fun (n: int) -> n = 0) |> equals 0
+
+        expectMsgFilterWithin tck (TimeSpan.FromSeconds 3.) (function
+            | Progress n -> n > 0
+            | _ -> false)
+        |> equals (Progress 5)
+
+[<Fact>]
 let ``fishForMessage should skip non-matching messages and return the matching one`` () : unit =
     testDefault
     <| fun tck ->
