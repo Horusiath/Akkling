@@ -4,7 +4,7 @@
 * Added documentation comments to all TestKit functions (#180)
 * BREAKING: expectTerminated and expectTerminatedWithin return the received Terminated message instead of its AddressTerminated flag (#181)
 * BREAKING: expectMsg, expectMsgWithin, expectMsgFilter and expectMsgFilterWithin return 't instead of 't option, which was None when the received message was a default value such as 0, false or null (#182)
-* Added tryReceiveOne and tryReceiveOneWithin TestKit helpers that return 't option, which is None on timeout (unlike receiveOne and receiveOneWithin, which return null or throw NullReferenceException for value types)
+* Added tryReceiveOne and tryReceiveOneWithin TestKit helpers that return 't option, which is None on timeout (unlike receiveOne and receiveOneWithin, which return null or throw NullReferenceException for value types) (#185)
 * BREAKING: expectTerminatedWithin takes tck as its first argument, consistent with other *Within functions (#184)
 
 ## New in 0.18.1 (Released 2026/04/13)
