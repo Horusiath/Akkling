@@ -293,3 +293,28 @@ let fishForMessageChooseWithin (tck: Tck) (timeout: TimeSpan) (chooser: 't -> 'r
     tck.FishForMessage<'t>(Predicate<'t>(chooser >> Option.isSome), Nullable(timeout), "")
     |> chooser
     |> Option.get
+
+/// <summary>
+/// Repeatedly runs <paramref name="assertion"/> until it no longer throws, and fails with the last exception
+/// thrown by the assertion if it still throws when the timeout elapses. The wait time is bounded by the enclosing
+/// <c>within</c> block, if any; otherwise by the "akka.test.single-expect-default" config value.
+/// Use it for assertions on state that becomes true eventually, e.g. after an actor has processed its messages.
+/// </summary>
+let awaitAssert (tck: Tck) (assertion: unit -> unit) : unit =
+    tck.AwaitAssert(Action(assertion), Nullable(), Nullable())
+
+/// <summary>
+/// Repeatedly runs <paramref name="assertion"/> until it no longer throws, and fails with the last exception
+/// thrown by the assertion if it still throws after <paramref name="timeout"/>.
+/// The timeout is scaled by the "akka.test.timefactor" config value.
+/// </summary>
+let awaitAssertWithin (tck: Tck) (timeout: TimeSpan) (assertion: unit -> unit) : unit =
+    tck.AwaitAssert(Action(assertion), Nullable(timeout), Nullable())
+
+/// <summary>
+/// Repeatedly runs <paramref name="assertion"/>, waiting <paramref name="interval"/> between attempts,
+/// until it no longer throws. Fails with the last exception thrown by the assertion if it still throws
+/// after <paramref name="timeout"/>. The timeout is scaled by the "akka.test.timefactor" config value.
+/// </summary>
+let awaitAssertWithinInterval (tck: Tck) (timeout: TimeSpan) (interval: TimeSpan) (assertion: unit -> unit) : unit =
+    tck.AwaitAssert(Action(assertion), Nullable(timeout), Nullable(interval))

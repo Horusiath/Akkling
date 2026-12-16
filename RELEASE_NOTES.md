@@ -1,5 +1,6 @@
 ## New in 0.19 (Unreleased)
 * Added TestKit helpers for FishForMessage: fishForMessage, fishForMessageWithin, fishForMessageAll, fishForMessageChoose and fishForMessageChooseWithin (#180)
+* Added TestKit helpers for AwaitAssert: awaitAssert, awaitAssertWithin and awaitAssertWithinInterval (#180)
 * Added documentation comments to all TestKit functions (#180)
 * BREAKING: expectTerminated and expectTerminatedWithin return the received Terminated message instead of its AddressTerminated flag (#181)
 * BREAKING: expectMsg, expectMsgWithin, expectMsgFilter and expectMsgFilterWithin return 't instead of 't option, which was None when the received message was a default value such as 0, false or null (#182)

@@ -532,3 +532,74 @@ let ``fishForMessageChooseWithin should fail when no message matches within time
                 | _ -> None)
             |> ignore)
         |> ignore
+
+/// Returns an event that is set after the given delay.
+let private setAfter (delay: TimeSpan) =
+    let evt = new ManualResetEventSlim(false)
+    Task.Delay(delay).ContinueWith(fun (_: Task) -> evt.Set()) |> ignore
+    evt
+
+[<Fact>]
+let ``awaitAssert should pass when assertion eventually succeeds`` () : unit =
+    testDefault
+    <| fun tck ->
+        use evt = setAfter (TimeSpan.FromMilliseconds 200.)
+
+        awaitAssert tck (fun () -> evt.IsSet |> equals true)
+
+[<Fact>]
+let ``awaitAssert should fail with last exception when assertion never succeeds`` () : unit =
+    test shortTimeouts
+    <| fun tck ->
+        let mutable attempts = 0
+
+        let e =
+            Assert.Throws<InvalidOperationException>(fun () ->
+                awaitAssert tck (fun () ->
+                    attempts <- attempts + 1
+                    raise (InvalidOperationException(sprintf "attempt %d" attempts))))
+
+        e.Message |> equals (sprintf "attempt %d" attempts)
+
+[<Fact>]
+let ``awaitAssertWithin should pass when assertion succeeds within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        use evt = setAfter (TimeSpan.FromMilliseconds 200.)
+
+        awaitAssertWithin tck longTimeout (fun () -> evt.IsSet |> equals true)
+
+[<Fact>]
+let ``awaitAssertWithin should fail when assertion does not succeed within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        use evt = setAfter longTimeout
+
+        Assert.ThrowsAny<exn>(fun () -> awaitAssertWithin tck shortTimeout (fun () -> evt.IsSet |> equals true))
+        |> ignore
+
+[<Fact>]
+let ``awaitAssertWithinInterval should pass when assertion succeeds within timeout`` () : unit =
+    testDefault
+    <| fun tck ->
+        use evt = setAfter (TimeSpan.FromMilliseconds 200.)
+
+        awaitAssertWithinInterval tck longTimeout (TimeSpan.FromMilliseconds 50.) (fun () -> evt.IsSet |> equals true)
+
+[<Fact>]
+let ``awaitAssertWithinInterval should wait given interval between attempts`` () : unit =
+    testDefault
+    <| fun tck ->
+        let stopwatch = Diagnostics.Stopwatch.StartNew()
+        let attempts = Collections.Generic.List<TimeSpan>()
+
+        Assert.ThrowsAny<exn>(fun () ->
+            awaitAssertWithinInterval tck (TimeSpan.FromMilliseconds 1000.) (TimeSpan.FromMilliseconds 200.) (fun () ->
+                attempts.Add stopwatch.Elapsed
+                failwith "not yet"))
+        |> ignore
+
+        // Check only the first attempts: when the timeout is reached, Akka.TestKit retries without waiting.
+        Assert.True(attempts.Count >= 3)
+        Assert.True(attempts[1] - attempts[0] >= TimeSpan.FromMilliseconds 150.)
+        Assert.True(attempts[2] - attempts[1] >= TimeSpan.FromMilliseconds 150.)
